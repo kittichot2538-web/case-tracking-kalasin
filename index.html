@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบติดตามคดีออนไลน์ - สภ.เมืองกาฬสินธุ์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --police-red: #8B0000;
+            --police-gold: #D4AF37;
+            --light-bg: #f8f9fa;
+            --admin-green: #28a745;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border-top: 10px solid var(--police-red);
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(to bottom, #fff, #fdfdfd);
+        }
+        .header img { width: 90px; margin-bottom: 10px; }
+        .header h1 { color: var(--police-red); font-size: 24px; margin: 5px 0; }
+        .header p { color: #666; margin: 0; font-size: 14px; }
+
+        /* Form Styling */
+        .content-box { padding: 0 30px 30px 30px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; color: var(--police-red); font-weight: bold; margin-bottom: 8px; font-size: 14px; }
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--police-red); outline: none; box-shadow: 0 0 5px rgba(139,0,0,0.2); }
+
+        .btn-primary {
+            background-color: var(--police-red);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { background-color: #a00000; }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .auth-switch a { color: var(--police-red); text-decoration: none; font-weight: bold; }
+
+        /* Dashboard & Stepper */
+        #dashboard-page { display: none; }
+        
+        .case-card {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            position: relative;
+        }
+        .step { flex: 1; text-align: center; position: relative; z-index: 1; }
+        .circle {
+            width: 35px; height: 35px; background: #e0e0e0;
+            border-radius: 50%; margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; transition: 0.3s;
+        }
+        .step.active .circle { background: var(--police-red); box-shadow: 0 0 10px rgba(139,0,0,0.4); }
+        .step.completed .circle { background: #28a745; }
+        .step-label { font-size: 12px; color: #777; }
+        .step.active .step-label { color: var(--police-red); font-weight: bold; }
+
+        /* Admin Section Styling */
+        #admin-panel {
+            display: none;
+            border-top: 2px dashed #ddd;
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+        .admin-badge {
+            background: var(--admin-green);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        /* Appointment Info */
+        .appoint-box {
+            background-color: #fff9f9;
+            border: 1px dashed var(--police-red);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        /* Success Message */
+        #verify-msg {
+            display: none;
+            text-align: center;
+            color: #28a745;
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-page">
+        <div class="header">
+            <img src="https://www.royalthaipolice.go.th/images/logo.png" alt="logo">
+            <h1>สภ.เมืองกาฬสินธุ์</h1>
+            <p>ระบบติดตามคดีความออนไลน์</p>
+        </div>
+        <div class="content-box">
+            <div id="verify-msg">สมัครสมาชิกสำเร็จ! กรุณาตรวจสอบอีเมลเพื่อยืนยันตัวตน</div>
+            <div class="form-group">
+                <label>อีเมลผู้ใช้งาน</label>
+                <input type="email" id="login-email" placeholder="admin@police.go.th">
+            </div>
+            <div class="form-group">
+                <label>รหัสผ่าน</label>
+                <input type="password" id="login-pass" placeholder="******">
+            </div>
+            <button class="btn-primary" onclick="handleLogin()">เข้าสู่ระบบ</button>
+            <div class="auth-switch">
+                ยังไม่มีบัญชี? <a href="#" onclick="toggleAuth('reg')">สมัครสมาชิกใหม่ที่นี่</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="register-page" style="display: none;">
+        <div class="header">
+            <h1>สมัครสมาชิกใหม่</h1>
+            <p>กรุณากรอกข้อมูลตามจริงเพื่อใช้ติดตามคดี</p>
+        </div>
+        <div class="content-box">
+            <div class="form-group">
+                <label>ชื่อ-นามสกุล</label>
+                <input type="text" id="reg-name" placeholder="ระบุชื่อผู้ติดต่อ">
+            </div>
+            <div class="form-group">
+                <label>อีเมล</label>
+                <input type="email" id="reg-email" placeholder="example@mail.com">
+            </div>
+            <div class="form-group">
+                <label>รหัสผ่าน</label>
+                <input type="password" id="reg-pass" placeholder="ตั้งรหัสผ่าน">
+            </div>
+            <button class="btn-primary" onclick="handleRegister()">ลงทะเบียนและยืนยันอีเมล</button>
+            <div class="auth-switch">
+                มีบัญชีอยู่แล้ว? <a href="#" onclick="toggleAuth('login')">กลับไปหน้าล็อกอิน</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-page">
+        <div class="header">
+            <h1 style="font-size: 20px;">ยินดีต้อนรับคุณ <span id="user-display">สมชาย</span> <span id="admin-tag" class="admin-badge" style="display:none;">Admin</span></h1>
+            <p>จัดการข้อมูลคดีและวันนัดหมาย</p>
+        </div>
+        <div class="content-box">
+            
+            <div class="case-card">
+                <label>🔍 ตรวจสอบความคืบหน้าคดี</label>
+                <input type="text" id="case-search" placeholder="ระบุเลขคดี เช่น 001/2567">
+                <button class="btn-primary" style="padding: 10px; margin-top: 15px;" onclick="searchCase()">ค้นหาข้อมูล</button>
+            </div>
+
+            <div id="search-result" style="display:none;">
+                <div class="case-card">
+                    <p style="margin:0; font-weight:bold; color:var(--police-red);">หมายเลขคดี: <span id="res-id"></span></p>
+                    <div class="stepper" id="stepper-display">
+                        <div class="step" id="step1">
+                            <div class="circle">1</div>
+                            <div class="step-label">รับเรื่อง</div>
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="circle">2</div>
+                            <div class="step-label">สอบสวน</div>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="circle">3</div>
+                            <div class="step-label">เสร็จสิ้น</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="appoint-box">
+                    <p style="margin:0; font-weight:bold; color:#d9534f;">📅 ข้อมูลการนัดหมาย:</p>
+                    <p style="margin:5px 0 0 0; font-size: 14px;">วันที่นัด: <span id="res-date" style="color:#007bff; font-weight:bold;">-</span></p>
+                    <p style="margin:5px 0 0 0; font-size: 14px;">ช่วงเวลา: <span id="res-time" style="color:#007bff; font-weight:bold;">10:00 - 12:00 น.</span></p>
+                </div>
+            </div>
+
+            <div id="admin-panel">
+                <h3 style="color:var(--admin-green); font-size: 18px; margin-bottom: 10px;">🛠 เมนูผู้ดูแลระบบ</h3>
+                <div class="case-card" style="border-left: 5px solid var(--admin-green);">
+                    <div class="form-group">
+                        <label>ระบุเลขคดีที่จะแก้ไข</label>
+                        <input type="text" id="adm-case-id" placeholder="001/2567">
+                    </div>
+                    <div class="form-group">
+                        <label>ปรับสถานะคดี</label>
+                        <select id="adm-status">
+                            <option value="1">ขั้นตอนที่ 1: รับเรื่อง</option>
+                            <option value="2">ขั้นตอนที่ 2: สอบสวน</option>
+                            <option value="3">ขั้นตอนที่ 3: ส่งฟ้อง/เสร็จสิ้น</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ระบุวันที่นัดหมายใหม่</label>
+                        <input type="text" id="adm-date" placeholder="เช่น 20 มี.ค. 2567">
+                    </div>
+                    <button class="btn-primary" style="background-color: var(--admin-green);" onclick="adminSaveData()">บันทึกข้อมูลลง Google Sheets</button>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" style="background:none; border:none; color:grey; cursor:pointer; width:100%; margin-top:20px;">ออกจากระบบ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 🔗 แก้ไขตรงนี้: ใส่ URL ที่ได้จากการ Deploy Google Apps Script
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw6F2bAnMelq0ExwxxA1E52pzzxOfBpUMsRPg_UlEBI72BWyHxAiwT7FUiNu3JBgDiJ/exec";
+
+    function toggleAuth(type) {
+        if(type === 'reg') {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'block';
+        } else {
+            document.getElementById('login-page').style.display = 'block';
+            document.getElementById('register-page').style.display = 'none';
+        }
+    }
+
+    function handleRegister() {
+        const name = document.getElementById('reg-name').value;
+        if(!name) return alert("กรุณากรอกชื่อ");
+        document.getElementById('register-page').style.display = 'none';
+        document.getElementById('login-page').style.display = 'block';
+        document.getElementById('verify-msg').style.display = 'block';
+    }
+
+    function handleLogin() {
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-pass').value;
+        if(!email) return alert("กรุณากรอกอีเมล");
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('dashboard-page').style.display = 'block';
+        if(email === "admin@police.go.th" && pass === "1234") {
+            document.getElementById('user-display').innerText = "ผู้ดูแลระบบ";
+            document.getElementById('admin-tag').style.display = "inline";
+            document.getElementById('admin-panel').style.display = "block";
+        } else {
+            document.getElementById('user-display').innerText = email.split('@')[0];
+            document.getElementById('admin-tag').style.display = "none";
+            document.getElementById('admin-panel').style.display = "none";
+        }
+    }
+
+    // --- ฟังก์ชันเชื่อมต่อ Google Sheets ---
+
+    async function adminSaveData() {
+        const id = document.getElementById('adm-case-id').value;
+        const status = document.getElementById('adm-status').value;
+        const date = document.getElementById('adm-date').value;
+        if(!id) return alert("กรุณาใส่เลขคดี");
+
+        const btn = event.target;
+        btn.innerText = "กำลังบันทึก...";
+        btn.disabled = true;
+
+        try {
+            const url = `${SCRIPT_URL}?action=save&id=${id}&status=${status}&date=${date}`;
+            await fetch(url);
+            alert("บันทึกข้อมูลสำเร็จ!");
+        } catch (error) {
+            alert("บันทึกผิดพลาด ลองตรวจสอบ URL Web App");
+        } finally {
+            btn.innerText = "บันทึกข้อมูลลง Google Sheets";
+            btn.disabled = false;
+        }
+    }
+
+    async function searchCase() {
+        const id = document.getElementById('case-search').value;
+        if(!id) return alert("กรุณาระบุเลขคดี");
+        
+        document.getElementById('search-result').style.display = 'block';
+        document.getElementById('res-id').innerText = id;
+        document.getElementById('res-date').innerText = "กำลังค้นหา...";
+
+        for(let i=1; i<=3; i++) document.getElementById('step'+i).className = 'step';
+
+        try {
+            const response = await fetch(`${SCRIPT_URL}?action=search&id=${id}`);
+            const data = await response.json();
+
+            if(data !== "not_found") {
+                document.getElementById('res-date').innerText = data.date;
+                const currentStatus = parseInt(data.status);
+                for(let i=1; i<=3; i++) {
+                    if(i < currentStatus) document.getElementById('step'+i).classList.add('completed');
+                    if(i === currentStatus) document.getElementById('step'+i).classList.add('active');
+                }
+            } else {
+                document.getElementById('res-date').innerText = "ไม่พบข้อมูลในระบบ";
+                document.getElementById('step1').classList.add('active');
+            }
+        } catch (e) {
+            alert("เกิดข้อผิดพลาดในการเชื่อมต่อข้อมูล");
+            document.getElementById('res-date').innerText = "ผิดพลาด";
+        }
+    }
+</script>
+
+</body>
+</html>
