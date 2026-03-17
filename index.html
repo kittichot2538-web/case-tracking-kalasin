@@ -342,7 +342,17 @@
             const data = await response.json();
 
             if(data !== "not_found") {
-                document.getElementById('res-date').innerText = data.date;
+                if (data.date) {
+    const dateObj = new Date(data.date);
+    if (!isNaN(dateObj)) {
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        // แปลงเป็นวันที่ไทย เช่น 30 เมษายน 2569
+        const formattedDate = dateObj.toLocaleDateString('th-TH', options);
+        document.getElementById('res-date').innerText = formattedDate;
+    } else {
+        document.getElementById('res-date').innerText = data.date;
+    }
+}
                 const currentStatus = parseInt(data.status);
                 for(let i=1; i<=3; i++) {
                     if(i < currentStatus) document.getElementById('step'+i).classList.add('completed');
